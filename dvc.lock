@@ -1,0 +1,100 @@
+schema: '2.0'
+stages:
+  process:
+    cmd: python src/process_data.py data/creditcard.csv params.yaml 
+      data/processed
+    deps:
+    - path: data/creditcard.csv
+      hash: md5
+      md5: e90efcb83d69faf99fcab8b0255024de
+      size: 150828752
+    - path: params.yaml
+      hash: md5
+      md5: c6ed870b36ccb96f6f9892464ce9b20b
+      size: 390
+    - path: src/process_data.py
+      hash: md5
+      md5: d2bba8d0c3d1f0d38947f818ef35cce6
+      size: 3179
+    params:
+      params.yaml:
+        preprocess.random_state: 42
+        train.random_state: 42
+        train.test_size: 0.2
+        train.val_size: 0.25
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 2152f85582a99308ca9fa2b074690f75.dir
+      size: 235376525
+      nfiles: 6
+  train:
+    cmd: python src/train_model.py data/processed params.yaml models 
+      metrics.json
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 2152f85582a99308ca9fa2b074690f75.dir
+      size: 235376525
+      nfiles: 6
+    - path: params.yaml
+      hash: md5
+      md5: 19b0321bc69acee4fa5d1a78166c42ce
+      size: 390
+    - path: src/train_model.py
+      hash: md5
+      md5: c683c88a4b36b77bb658f29a0862e961
+      size: 8401
+    params:
+      params.yaml:
+        mlflow.experiment_name: RandomForest_Optuna_experiment
+        mlflow.tracking_uri: ./mlruns
+        model.class_weight: balanced
+        model.n_estimators: 100
+        model.random_state: 42
+        model.sampling_method: SMOTE
+        optuna.n_trials: 20
+        optuna.timeout: 3600
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: 59bd23cd5f808e5b4f700faea57b408e
+      size: 872
+    - path: models
+      hash: md5
+      md5: 69fcce286f804fff642ce5ab221c23c3.dir
+      size: 21229020
+      nfiles: 2
+  plot:
+    cmd: python src/plot_optuna.py
+    deps:
+    - path: models/optuna_study.pkl
+      hash: md5
+      md5: d498dc8b65f9ca555e97b94df593c166
+      size: 17715
+    - path: src/plot_optuna.py
+      hash: md5
+      md5: c21e5da396501e6660a763fc7f88778d
+      size: 822
+    outs:
+    - path: plots
+      hash: md5
+      md5: e75645c87ea7354c9c7e7bf8d77875f9.dir
+      size: 19425047
+      nfiles: 4
+  learning_curves:
+    cmd: python src/plot_learning_curves.py metrics.json models/optuna_study.pkl
+      plots
+    deps:
+    - path: metrics.json
+      hash: md5
+      md5: 59bd23cd5f808e5b4f700faea57b408e
+      size: 872
+    - path: models/optuna_study.pkl
+      hash: md5
+      md5: d498dc8b65f9ca555e97b94df593c166
+      size: 17715
+    - path: src/plot_learning_curves.py
+      hash: md5
+      md5: 0fe1d6d499da8880f2706001d20d3cd7
+      size: 10699

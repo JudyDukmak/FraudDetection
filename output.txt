@@ -1,0 +1,50 @@
+ dvc repro     
+'data\creditcard.csv.dvc' didn't change, skipping                                                                                                                                      
+Running stage 'process':                                                                                                                                                               
+> python src/process_data.py data/creditcard.csv params.yaml data/processed
+Loaded data with shape: (284807, 31)
+Train set shape: (227845, 30), Test set shape: (56962, 30)
+Resampled train set shape: (454902, 30)
+Class distribution after SMOTE:
+Class
+0    227451
+1    227451
+Name: count, dtype: int64
+Processed data saved to data/processed
+Updating lock file 'dvc.lock'                                                                                                                                                          
+
+Running stage 'train':                                                                                                                                                                 
+> python src/train_model.py data/processed params.yaml models metrics.json
+Loaded data - Train: (454902, 30), Test: (56962, 30)
+C:\Users\ASUS\Documents\Uni\Practical ML&DL Project\.venv\Lib\site-packages\mlflow\tracking\_tracking_service\utils.py:184: FutureWarning: The filesystem tracking backend (e.g., './mlruns') is deprecated as of February 2026. Consider transitioning to a database backend (e.g., 'sqlite:///mlflow.db') to take advantage of the latest MLflow features. See https://mlflow.org/docs/latest/self-hosting/migrate-from-file-store for migration guidance.
+  return FileStore(store_uri, store_uri)
+MLflow Run ID: 20b228ba11a34b3e9914a485e195b206
+[I 2026-04-20 17:59:12,708] A new study created in memory with name: rf_optimization_20b228ba
+Starting Optuna hyperparameter optimization...
+[I 2026-04-20 17:59:56,487] Trial 0 finished with value: 0.7981220657276995 and parameters: {'n_estimators': 150, 'max_depth': 50, 'min_samples_split': 15, 'min_samples_leaf': 6, 'max_features': 'sqrt'}. Best is trial 0 with value: 0.7981220657276995.
+[I 2026-04-20 18:03:38,997] Trial 1 finished with value: 0.8282828282828283 and parameters: {'n_estimators': 300, 'max_depth': 35, 'min_samples_split': 15, 'min_samples_leaf': 1, 'max_features': 'sqrt'}. Best is trial 1 with value: 0.8282828282828283.
+[I 2026-04-20 18:08:47,853] Trial 2 finished with value: 0.532051282051282 and parameters: {'n_estimators': 100, 'max_depth': 15, 'min_samples_split': 7, 'min_samples_leaf': 6, 'max_features': None}. Best is trial 1 with value: 0.8282828282828283.
+[I 2026-04-20 18:09:02,788] Trial 3 finished with value: 0.8018867924528302 and parameters: {'n_estimators': 50, 'max_depth': 20, 'min_samples_split': 8, 'min_samples_leaf': 5, 'max_features': 'sqrt'}. Best is trial 1 with value: 0.8282828282828283.
+[I 2026-04-20 18:14:22,749] Trial 4 finished with value: 0.3119266055045872 and parameters: {'n_estimators': 200, 'max_depth': 10, 'min_samples_split': 13, 'min_samples_leaf': 2, 'max_features': None}. Best is trial 1 with value: 0.8282828282828283.
+Optimization completed! Best F1 score: 0.8283
+Best parameters: {'n_estimators': 300, 'max_depth': 35, 'min_samples_split': 15, 'min_samples_leaf': 1, 'max_features': 'sqrt'}
+Final model training completed with optimized parameters
+Final Model Performance:
+Accuracy: 0.9994
+Precision: 0.8200
+Recall: 0.8367
+F1 Score: 0.8283
+2026/04/20 18:16:11 WARNING mlflow.models.model: `artifact_path` is deprecated. Please use `name` instead.
+2026/04/20 18:16:12 WARNING mlflow.sklearn: Saving scikit-learn models in the pickle or cloudpickle format requires exercising caution because these formats rely on Python's object serialization mechanism, which can execute arbitrary code during deserialization. The recommended safe alternative is the 'skops' format. For more information, see: https://scikit-learn.org/stable/model_persistence.html
+Metrics and best parameters saved to metrics.json
+Optuna study saved to models\optuna_study.pkl
+Updating lock file 'dvc.lock'                                                                                                                  
+                                                                                                                                               
+To track the changes with git, run:
+
+        git add dvc.lock
+
+To enable auto staging, run:
+
+        dvc config core.autostage true
+Use `dvc push` to send your updates to remote storage.

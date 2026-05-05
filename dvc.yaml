@@ -1,0 +1,55 @@
+stages:
+  process:
+    cmd: python src/process_data.py data/creditcard.csv params.yaml 
+      data/processed
+    deps:
+    - data/creditcard.csv
+    - src/process_data.py
+    - params.yaml
+    params:
+    - train.test_size
+    - train.random_state
+    - train.val_size
+    - preprocess.random_state
+    outs:
+    - data/processed:
+        cache: true
+
+  train:
+    cmd: python src/train_model.py data/processed params.yaml models 
+      metrics.json
+    deps:
+    - data/processed
+    - src/train_model.py
+    - params.yaml
+    params:
+    - model.n_estimators
+    - model.random_state
+    - model.class_weight
+    - model.sampling_method
+    - optuna.n_trials
+    - optuna.timeout
+    - mlflow.experiment_name
+    - mlflow.tracking_uri
+    metrics:
+    - metrics.json:
+        cache: false
+    outs:
+    - models:
+        cache: true
+
+  plot:
+    cmd: python src/plot_optuna.py
+    deps:
+    - models/optuna_study.pkl
+    - src/plot_optuna.py
+    outs:
+    - plots
+
+  learning_curves:
+    cmd: python src/plot_learning_curves.py metrics.json models/optuna_study.pkl plots
+    deps:
+      - metrics.json
+      - models/optuna_study.pkl
+      - src/plot_learning_curves.py
+
